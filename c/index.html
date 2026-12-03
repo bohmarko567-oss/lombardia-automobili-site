@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Thank you - Lombardia Automobili</title>
+<meta name="theme-color" content="#f8f9fb">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" href="../fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/yellowtail.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css">
+<style>
+/* /c - thank-you flyer laid over the main page (the main page runs in the frame behind it) */
+html,body{height:100%}
+body{overflow:hidden;background:var(--bg)}
+.behind{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:var(--bg)}
+.dim{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px 16px;background:rgba(16,19,23,.58);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);overflow-y:auto;animation:fade .25s ease-out}
+.flyer{position:relative;width:100%;max-width:392px;margin:auto;background:var(--white);border-radius:18px;padding:34px 26px 28px;text-align:center;box-shadow:0 40px 80px -30px rgba(0,0,0,.55),0 4px 14px rgba(0,0,0,.12);animation:rise .3s cubic-bezier(.2,.7,.2,1)}
+.flyer .wm{display:inline-block;font-size:32px}
+.flyer h1{margin-top:20px;font-size:54px}
+.flyer .off{margin:24px 0 12px;font-stretch:75%;font-weight:800;font-size:24px;line-height:1.1;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.code{display:block;margin:0 auto;padding:14px 10px;border:2px dashed var(--acc);border-radius:12px;background:var(--acc-soft);color:var(--ink);font-stretch:75%;font-weight:800;font-size:34px;line-height:1;letter-spacing:.16em;padding-left:calc(10px + .16em);-webkit-user-select:all;user-select:all;cursor:text}
+.flyer .btn{width:100%;margin-top:16px;padding:0 18px;font-size:15.5px;letter-spacing:.1em;line-height:1.2;border:0;cursor:pointer;font-family:inherit}
+.flyer .btn.done{background:#1d6b3a;box-shadow:0 12px 26px -12px rgba(29,107,58,.6)}
+.flyer .nostr{margin-top:20px;text-wrap:balance;font-size:15px;line-height:1.5;color:var(--muted)}
+.flyer .sig{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);font-size:15px;line-height:1.5;color:var(--ink)}
+.flyer .sig small{display:block;font-size:13.5px;color:var(--muted)}
+.x{position:absolute;top:10px;right:10px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
+.x:hover{background:var(--bg2);color:var(--ink)}
+.x svg{width:18px;height:18px}
+.dim[hidden]{display:none}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (min-width:760px){.flyer{max-width:420px;padding:40px 34px 32px}.flyer h1{font-size:60px}}
+</style>
+</head>
+<body>
+<iframe class="behind" src="../" title="Lombardia Automobili" tabindex="-1" aria-hidden="true"></iframe>
+<div class="dim" id="dim">
+  <div class="flyer" role="dialog" aria-modal="true" aria-labelledby="ty">
+    <button class="x" id="x" type="button" aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+    <a class="wm" href="../" aria-label="Lombardia Automobili, home">Lombardia Automobili</a>
+    <h1 id="ty">Thank you.</h1>
+    <p class="off">20% off your next print</p>
+    <span class="code" id="code">COLLECTOR20</span>
+    <button class="btn" id="go" type="button">Copy the code and open the shop</button>
+    <p class="nostr">Any car, any size, any frame. Yours either way, no strings.</p>
+    <p class="sig">Bohdan<small>CEO, Lombardia Automobili</small></p>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  // The one shop link: COLLECTOR20's own Etsy link (Shop Manager, the code's Share field).
+  var SHOP_URL = 'https://lombardiaautomobili.etsy.com?coupon=COLLECTOR20';
+  var CODE = 'COLLECTOR20';
+  var HOME = '../';
+
+  var dim = document.getElementById('dim'), go = document.getElementById('go'), code = document.getElementById('code');
+  var label = go.textContent, busy = false, selected = false;
+
+  function close() { location.replace(HOME); }
+  document.getElementById('x').addEventListener('click', close);
+  dim.addEventListener('click', function (e) { if (e.target === dim) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+  function selectCode() {
+    var r = document.createRange();
+    r.selectNodeContents(code);
+    var s = window.getSelection();
+    s.removeAllRanges();
+    s.addRange(r);
+  }
+  function oldCopy() {
+    try { selectCode(); return document.execCommand('copy'); } catch (e) { return false; }
+  }
+  function copied() {
+    go.textContent = 'Copied';
+    go.classList.add('done');
+    setTimeout(function () { location.assign(SHOP_URL); }, 900);
+  }
+  function refused() {
+    // clipboard refused: leave the code selected so it can be copied by hand; the next press opens the shop
+    selectCode();
+    selected = true;
+    busy = false;
+  }
+
+  go.addEventListener('click', function () {
+    if (busy) return;
+    if (selected) { location.assign(SHOP_URL); return; }
+    busy = true;
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(CODE).then(copied, function () { if (oldCopy()) copied(); else refused(); });
+    } else if (oldCopy()) {
+      copied();
+    } else {
+      refused();
+    }
+  });
+})();
+</script>
+</body>
+</html>
